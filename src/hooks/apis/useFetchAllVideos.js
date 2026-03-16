@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 export default function useFetchAllVideos() {
     const { 
-        data:videos,
+        data,
         error:isvideoError,
         isFetching:isvideoFetching,
         isFetched:isvideoFetched,
@@ -12,6 +12,13 @@ export default function useFetchAllVideos() {
         queryFn: getAllVideos,
         cacheTime: 0, // no cache
     })
+    const videos = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.videos)
+            ? data.videos
+            : Array.isArray(data?.data)
+                ? data.data
+                : [];
     return {
         videos,
         isvideoError,
