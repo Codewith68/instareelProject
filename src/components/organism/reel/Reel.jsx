@@ -3,8 +3,9 @@ import useFetchAllVideos from "@/hooks/apis/useFetchAllVideos";
 import React, { useEffect, useState } from "react";
 
 function Reel() {
-  const [playing, setPlaying] = useState(1);
+  const [activeVideoId, setActiveVideoId] = useState(null);
   const [videoDownloaded, setVideoDownloaded] = useState([]);
+  const [isMuted, setIsMuted] = useState(true);
 
   const { videos, isvideoError, isvideoFetching, isvideoFetched } =
     useFetchAllVideos();
@@ -15,34 +16,48 @@ function Reel() {
     }
   }, [videos, isvideoFetched]);
 
+  useEffect(() => {
+    if (!videoDownloaded.length) {
+      return;
+    }
+
+    setActiveVideoId((currentId) => currentId ?? videoDownloaded[0].id);
+  }, [videoDownloaded]);
+
   if (isvideoFetching) {
-    return <div>loading...</div>;
+    return <div className="reel-feedback">Loading reels...</div>;
   }
 
   if (isvideoError) {
-    return <div>error</div>;
+    return <div className="reel-feedback">Something went wrong.</div>;
   }
 
   if (!isvideoFetched) {
-    return <div>no data</div>;
+    return <div className="reel-feedback">No data.</div>;
   }
 
   if (videoDownloaded.length === 0) {
-    return <div>no videos found</div>;
+    return <div className="reel-feedback">No videos found.</div>;
   }
 
   return (
-    <div className="App">
-      {videoDownloaded.map((currentVideo) => (
+    <div className="reel-shell">
+      <div className="reel-feed">
+        {videoDownloaded.map((currentVideo, index) => (
         <Video
           key={currentVideo.id}
+          video={currentVideo}
+          index={index}
           url={currentVideo.url}
           id={currentVideo.id}
           caption={currentVideo.caption}
-          playing={playing}
-          setPlaying={setPlaying}
+          activeVideoId={activeVideoId}
+          setActiveVideoId={setActiveVideoId}
+          isMuted={isMuted}
+          setIsMuted={setIsMuted}
         />
       ))}
+      </div>
     </div>
   );
 }
